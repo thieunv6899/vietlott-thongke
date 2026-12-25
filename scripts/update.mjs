@@ -30,7 +30,7 @@ async function update(name) {
   const old = JSON.parse(await readFile(file, "utf8").catch((e) => { if (e.code === "ENOENT") return "[]"; throw e; }));
 
   const byId = new Map(old.map((d) => [d.id, d]));
-  for (const d of parseJsonl(await download(`${SOURCE}/${name}.jsonl`), game)) byId.set(d.id, d);
+  for (const d of parseJsonl(await download(`${SOURCE}/${name.replace("mega", "power")}.jsonl`), game)) byId.set(d.id, d);
   for (const d of extraDraws[name]) byId.set(d.id, d);
 
   const draws = [...byId.values()].sort((a, b) => a.id - b.id);
