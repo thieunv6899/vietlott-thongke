@@ -1,4 +1,4 @@
--name: Cap nhat ket qua Vietlott
+name: Cap nhat ket qua Vietlott
 
 on:
   workflow_dispatch: # nút "Run workflow" để chạy tay
