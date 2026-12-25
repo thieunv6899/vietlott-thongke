@@ -1,11 +1,12 @@
 # Thống kê Vietlott
 
-Kết quả Mega 6/45 và Power 6/55, lấy từ trang kết quả của vietlott.vn và tự cập nhật mỗi tối bằng GitHub Actions.
+Web tĩnh xem kết quả và thống kê Mega 6/45, Power 6/55. Không phải trang chính thức của Vietlott.
 
-- `scripts/update.mjs`: tải kỳ mới, kiểm tra rồi lưu
-- `scripts/parse.mjs`: đọc trang kết quả và kiểm tra dữ liệu
+- `index.html`: toàn bộ giao diện web
+- `scripts/update.mjs`: tải dữ liệu mới, kiểm tra rồi lưu; GitHub Actions chạy mỗi tối
+- `scripts/bo-sung.json`: 197 kỳ Mega đầu tiên và 1 kỳ Power mà kho nguồn thiếu hoặc sai
 - `data/*.json`: mỗi dòng một kỳ; `extra` là số đặc biệt của Power 6/55
 
-Chạy trên máy: cài Node.js 20 trở lên, rồi gõ `node scripts/update.mjs`.
+Dữ liệu: [vietvudanh/vietlott-data](https://github.com/vietvudanh/vietlott-data) (giấy phép MIT, © vietvudanh).
 
 Các kỳ quay là ngẫu nhiên và độc lập. Thống kê chỉ để tham khảo, không dự đoán được kỳ sau.

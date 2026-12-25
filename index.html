@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi" data-game="mega645">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thống kê Vietlott</title>
+<meta name="description" content="Kết quả, tần suất, số lâu chưa về và dò vé Mega 6/45, Power 6/55.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c8102e'/%3E%3Ccircle cx='16' cy='16' r='8' fill='white'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110f);--soft:light-dark(#f6f1ee,#241b18);--line:light-dark(#e3d9d4,#3d302b);--ink:light-dark(#211513,#f7efec);--dim:light-dark(#6d5b55,#bba9a2)}
+[data-game=mega645]{--main:#c8102e;--deep:#9c0a22;--rgb:200,16,46;--link:light-dark(#b50e29,#ff8a99)}
+[data-game=power655]{--main:#0b6b8a;--deep:#07506a;--rgb:11,107,138;--link:light-dark(#0b6b8a,#6fcbe8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:auto;padding:0 16px}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.2;font-weight:800}h3{font-size:17px;font-weight:600}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.dim{color:var(--dim)}.num{font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;min-height:44px;padding:0 16px;border-radius:9px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--main);color:#fff}
+.ball{display:inline-grid;place-items:center;width:var(--s,38px);height:var(--s,38px);border-radius:50%;background:rgba(var(--rgb),.13);font-weight:600;font-size:calc(var(--s,38px)*.42);font-variant-numeric:tabular-nums}
+.ball.hit{background:var(--main);color:#fff}.ball.x{background:none;box-shadow:inset 0 0 0 2px var(--link)}.ball.x.hit{background:var(--main)}
+.balls{display:flex;flex-wrap:wrap;gap:6px}
+section{padding:44px 0}section.alt{background:var(--soft)}section.alt .seg{background:var(--bg)}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:center;margin-bottom:20px}
+header{background:var(--main);color:#fff;padding:18px 0 40px}
+header .bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+header h1{font-size:20px;font-weight:800}
+header .seg{background:var(--deep)}header .seg button[aria-pressed=true]{background:#fff;color:var(--main)}
+header :focus-visible{outline-color:#fff}
+#latest{margin-top:38px;display:grid;gap:18px}
+#latest .t{font-size:clamp(19px,3vw,26px);font-weight:600}
+#latest .balls{--s:clamp(44px,11.5vw,104px);gap:clamp(5px,1.4vw,14px);align-items:center}
+#latest .ball{background:#fff;color:var(--deep);font-weight:800}
+#latest .ball.x{background:var(--deep);color:#fff;box-shadow:inset 0 0 0 3px #fff}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <div class="bar"><h1>Thống kê Vietlott</h1>
+  <div class="seg" id="games" role="group" aria-label="Loại vé"><button data-v="mega645">Mega 6/45</button><button data-v="power655">Power 6/55</button></div></div>
+  <div id="latest" aria-live="polite"><p class="t">Đang tải dữ liệu…</p></div>
+</div></header>
+<main id="main" hidden>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+#grid button{border:0;border-radius:10px;min-height:66px;padding:6px;background:var(--soft);display:grid;align-content:center;line-height:1.2}
+#grid b{font-size:21px;font-weight:800}#grid span{font-size:13px}
+#grid button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--link)}
+#detail{margin-top:20px;padding:16px 18px;border-radius:12px;background:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+<section><div class="w">
+  <div class="top"><h2 id="gridTitle"></h2><div class="ctl">
+    <div class="seg" id="modes" role="group" aria-label="Kiểu xem"><button data-v="freq">Tần suất</button><button data-v="gap">Lâu chưa về</button></div>
+    <div class="seg" id="ranges" role="group" aria-label="Số kỳ"><button data-v="30">30 kỳ</button><button data-v="100">100 kỳ</button><button data-v="0">Tất cả</button></div>
+  </div></div>
+  <p class="dim" id="gridNote" style="margin-bottom:16px"></p>
+  <div id="grid"></div>
+  <div id="detail" aria-live="polite"></div>
+</div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px}
+.cols h3{margin-bottom:12px}
+.row{display:grid;grid-template-columns:86px 1fr 92px;gap:10px;align-items:center;padding:4px 0}
+.row .ball{--s:34px}.bar2{height:18px;border-radius:4px;background:rgba(var(--rgb),.13);overflow:hidden}.bar2 i{display:block;height:100%;background:var(--main)}
+.row>:last-child{text-align:right;font-size:14px}
+</style>
+<section class="alt"><div class="w">
+  <div class="top"><h2>Cặp số, chẵn lẻ và tổng</h2><p class="dim" id="rangeLabel"></p></div>
+  <div class="cols">
+    <div><h3>10 cặp hay về cùng nhau</h3><div id="pairs"></div></div>
+    <div><h3>Số chẵn trong mỗi kỳ</h3><div id="even"></div></div>
+    <div><h3>Tổng 6 số</h3><div id="sum"></div></div>
+  </div>
+</div></section>
+
+<style>
+#ticket{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ticket input{width:58px;height:58px;border-radius:50%;border:2px solid var(--dim);background:var(--bg);text-align:center;font-weight:600;font-size:20px}
+.btn{min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--main);color:#fff;font-weight:600}
+.btn.sub{background:none;color:var(--link);box-shadow:inset 0 0 0 2px var(--link)}.btn:disabled{opacity:.4;cursor:default}
+#ticketOut{margin-top:20px}.tiers{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0}.tiers b{font-size:26px;font-weight:800;margin-right:6px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:170px 1fr auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+@media(max-width:600px){.hist li{grid-template-columns:1fr auto}.hist .balls{grid-column:1/-1;--s:36px}.hist .r{grid-row:1;grid-column:2}}
+</style>
+<section><div class="w">
+  <div class="top"><h2>Dò vé</h2></div>
+  <p class="dim" style="margin-bottom:14px">Nhập 6 số để so với kỳ mới nhất và mọi kỳ trước đây.</p>
+  <form id="ticket"><span id="slots" class="balls"></span><button class="btn">Dò vé</button><button class="btn sub" type="button" id="clear">Xóa</button></form>
+  <div id="ticketOut" aria-live="polite"></div>
+</div></section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.filters label{display:grid;gap:4px;font-size:14px;flex:1 1 150px;max-width:260px}
+.filters input{height:46px;border-radius:10px;border:1px solid var(--dim);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.pager{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
+footer{padding:28px 0 48px;font-size:14px}footer p+p{margin-top:8px}footer a{color:var(--link)}
+</style>
+<section class="alt"><div class="w">
+  <div class="top"><h2>Lịch sử các kỳ</h2><p class="dim num" id="histCount"></p></div>
+  <div class="filters">
+    <label>Có các số<input id="fNums" inputmode="numeric" placeholder="ví dụ: 7 19"></label>
+    <label>Số kỳ<input id="fId" inputmode="numeric" placeholder="ví dụ: 1441"></label>
+    <label>Từ ngày<input id="fFrom" type="date"></label>
+    <label>Đến ngày<input id="fTo" type="date"></label>
+  </div>
+  <ul class="hist" id="hist"></ul>
+  <div class="pager"><button class="btn sub" id="prev">Mới hơn</button><span class="num" id="page"></span><button class="btn sub" id="next">Cũ hơn</button></div>
+</div></section>
+</main>
+<footer><div class="w dim">
+  <p>Mỗi kỳ quay là ngẫu nhiên và độc lập. Số hay về hay lâu chưa về đều không làm tăng hoặc giảm cơ hội ở kỳ sau. Thống kê chỉ để tham khảo.</p>
+  <p>Không phải trang chính thức. Hãy đối chiếu kết quả với <a href="https://vietlott.vn">vietlott.vn</a> trước khi lĩnh thưởng. Dữ liệu: <a href="https://github.com/vietvudanh/vietlott-data">vietvudanh/vietlott-data</a> (MIT).</p>
+</div></footer>
+
+<script>
+{
+const G={
+  mega645:{name:"Mega 6/45",max:45,days:[0,3,5],tiers:[["Jackpot",d=>d.m==6],["Giải Nhất (10 triệu)",d=>d.m==5],["Giải Nhì (300.000đ)",d=>d.m==4],["Giải Ba (30.000đ)",d=>d.m==3]]},
+  power655:{name:"Power 6/55",max:55,days:[2,4,6],tiers:[["Jackpot 1",d=>d.m==6],["Jackpot 2",d=>d.m==5&&d.x],["Giải Nhất (40 triệu)",d=>d.m==5],["Giải Nhì (500.000đ)",d=>d.m==4],["Giải Ba (50.000đ)",d=>d.m==3]]}
+};
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0"),fmt=n=>n.toLocaleString("vi-VN"),PER=20;
+const dec=n=>n.toLocaleString("vi-VN",{maximumFractionDigits:1});
+const DOW=["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"];
+const day=s=>{const [y,m,d]=s.split("-");return `${DOW[new Date(s+"T00:00:00Z").getUTCDay()]}, ${d}/${m}/${y}`};
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const S={game:G[store.get("game")]?store.get("game"):"mega645",mode:"freq",range:100,pick:null,page:0};
+const cache={};
+let D=[];
+
+// Bản trên raw.githubusercontent luôn mới nhất, kể cả khi GitHub Pages chưa dựng lại.
+async function load(game){
+  if(cache[game])return cache[game];
+  const urls=[`data/${game}.json`];
+  if(location.hostname.endsWith(".github.io"))urls.push(`https://raw.githubusercontent.com/${location.hostname.split(".")[0]}/${location.pathname.split("/")[1]}/main/data/${game}.json`);
+  const got=(await Promise.allSettled(urls.map(async u=>{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw Error(r.status);return r.json()}))).filter(r=>r.status=="fulfilled"&&r.value.length).map(r=>r.value);
+  if(!got.length)throw Error("no data");
+  const best=got.reduce((a,b)=>b.at(-1).id>a.at(-1).id?b:a);
+  return cache[game]=best.map(d=>({id:+d.id,date:String(d.date).replace(/[^\d-]/g,""),nums:d.nums.map(Number),extra:d.extra?+d.extra:null}));
+}
+const ball=(n,c="")=>`<span class="ball ${c}">${pad(n)}</span>`;
+const balls=(d,hit=new Set)=>`<span class="balls">${d.nums.map(n=>ball(n,hit.has(n)?"hit":"")).join("")}${d.extra?ball(d.extra,"x"+(hit.has(d.extra)?" hit":"")):""}</span>`;
+const win=()=>S.range?D.slice(-S.range):D;
+const press=(id,v)=>$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==v));
+const bar=(l,v,max,t)=>`<div class="row"><span>${l}</span><span class="bar2"><i style="width:${max?v/max*100:0}%"></i></span><span class="num">${t}</span></div>`;
+
+function nextDraw(){
+  const vn=new Date(Date.now()+7*36e5);
+  for(let i=0;i<8;i++){const t=new Date(vn.getTime()+i*864e5);if(G[S.game].days.includes(t.getUTCDay())&&(i||vn.getUTCHours()<18))return day(t.toISOString().slice(0,10))}
+}
+function latest(){
+  const d=D.at(-1);
+  $("latest").innerHTML=`<p class="t">Kỳ ${pad(d.id)} · ${day(d.date)}</p>${balls(d)}<p>${d.extra?"Viên tối màu là số đặc biệt. ":""}Kỳ tới dự kiến: 18:00 ${nextDraw()}.</p>`;
+}
+function stats(){
+  const W=win(),max=G[S.game].max,freq=Array(max+1).fill(0),last=Array(max+1).fill(-1);
+  W.forEach(d=>d.nums.forEach(n=>freq[n]++));
+  D.forEach((d,i)=>d.nums.forEach(n=>last[n]=i));
+  return {W,max,freq,last,gap:last.map(i=>D.length-1-i)};
+}
+function grid(){
+  const {W,max,freq,gap}=stats(),f=S.mode=="freq",v=f?freq:gap,ns=[...Array(max)].map((_,i)=>i+1);
+  const lo=Math.min(...ns.map(n=>v[n])),hi=Math.max(...ns.map(n=>v[n])),at=x=>ns.filter(n=>v[n]==x).map(pad).join(", ");
+  press("modes",S.mode);press("ranges",S.range);$("ranges").hidden=!f;$("ranges").style.display=f?"":"none";
+  $("gridTitle").textContent=f?`Về nhiều nhất: ${at(hi)}`:`Lâu chưa về nhất: ${at(hi)}`;
+  $("gridNote").textContent=(f?`${fmt(W.length)} kỳ gần nhất. Trung bình mỗi số về ${dec(W.length*6/max)} lần; ít nhất là ${at(lo)} với ${fmt(lo)} lần.`:`Số kỳ đã qua kể từ lần về gần nhất. Trung bình một số về lại sau khoảng ${dec(max/6)} kỳ.`)+(S.game=="power655"?" Không tính số đặc biệt.":"")+" Bấm vào một số để xem chi tiết.";
+  $("grid").innerHTML=ns.map(n=>{const t=hi>lo?(v[n]-lo)/(hi-lo):0,dark=t>.55;
+    return `<button data-n="${n}" aria-pressed="${S.pick==n}" style="background:rgba(var(--rgb),${dark?.8+(t-.55)*.44:.08+t*.5});${dark?"color:#fff":""}"><b>${pad(n)}</b><span>${fmt(v[n])} ${f?"lần":"kỳ"}</span></button>`}).join("");
+  detail();
+}
+function detail(){
+  const n=S.pick;$("detail").hidden=!n;if(!n)return;
+  const at=[];D.forEach((d,i)=>{if(d.nums.includes(n))at.push(i)});
+  let longest=at[0]??0;at.forEach((x,i)=>{if(i)longest=Math.max(longest,x-at[i-1]-1)});
+  const now=D.length-1-(at.at(-1)??-1);longest=Math.max(longest,now);
+  const mate={};at.forEach(i=>D[i].nums.forEach(m=>m!=n&&(mate[m]=(mate[m]||0)+1)));
+  const top=Object.entries(mate).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $("detail").innerHTML=`<h3>Số ${pad(n)}, tính trên tất cả ${fmt(D.length)} kỳ</h3><p>Đã về ${fmt(at.length)} lần${at.length?`, gần nhất ${day(D[at.at(-1)].date)}`:""}. Đang vắng ${fmt(now)} kỳ; đợt vắng dài nhất ${fmt(longest)} kỳ.</p><p>Hay về cùng: ${top.map(([m,c])=>`${pad(m)} (${fmt(c)} lần)`).join(", ")}.</p>`;
+}
+function groups(){
+  const W=win(),P=new Map,E=Array(7).fill(0),max=G[S.game].max,step=30,B={};
+  W.forEach(d=>{const a=d.nums;for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const k=a[i]*100+a[j];P.set(k,(P.get(k)||0)+1)}
+    E[a.filter(n=>n%2==0).length]++;const b=Math.floor(a.reduce((x,y)=>x+y,0)/step);B[b]=(B[b]||0)+1});
+  $("rangeLabel").textContent=S.range?`${fmt(W.length)} kỳ gần nhất`:`Tất cả ${fmt(W.length)} kỳ`;
+  const top=[...P].sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,10),pc=c=>`${fmt(c)} kỳ (${Math.round(c/W.length*100)}%)`;
+  $("pairs").innerHTML=top.map(([k,c])=>bar(`<span class="balls">${ball(Math.floor(k/100))}${ball(k%100)}</span>`,c,top[0][1],`${fmt(c)} lần`)).join("");
+  $("even").innerHTML=E.map((c,i)=>bar(`${i} chẵn`,c,Math.max(...E),pc(c))).join("");
+  const ks=Object.keys(B).map(Number),hi=Math.max(...Object.values(B));let h="";
+  for(let b=Math.min(...ks);b<=Math.max(...ks);b++)h+=bar(`${b*step}–${b*step+step-1}`,B[b]||0,hi,pc(B[b]||0));
+  $("sum").innerHTML=h;
+}
+const match=(d,t)=>({m:d.nums.filter(n=>t.has(n)).length,x:d.extra&&t.has(d.extra)});
+const prize=(d,t)=>G[S.game].tiers.find(([,f])=>f(match(d,t)))?.[0];
+const li=(d,t=new Set,r="")=>`<li><span><b>Kỳ ${pad(d.id)}</b><br><span class="dim num">${day(d.date)}</span></span>${balls(d,t)}<span class="r">${r}</span></li>`;
+function slots(){
+  const saved=(store.get("ticket-"+S.game)||"").split(",");
+  $("slots").innerHTML=[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" maxlength="2" aria-label="Số thứ ${i+1}" value="${/^\d{1,2}$/.test(saved[i])?saved[i]:""}">`).join("");
+  $("ticketOut").innerHTML="";
+}
+function check(e){
+  e.preventDefault();
+  const v=[...$("slots").children].map(i=>i.value.trim()),n=v.map(Number),max=G[S.game].max,t=new Set(n),out=$("ticketOut");
+  if(v.some(x=>!/^\d{1,2}$/.test(x))||n.some(x=>x<1||x>max)){out.innerHTML=`<p>Hãy nhập đủ 6 số từ 01 đến ${max}.</p>`;return}
+  if(t.size<6){out.innerHTML="<p>Có số bị trùng. Mỗi số chỉ nhập một lần.</p>";return}
+  store.set("ticket-"+S.game,v.join(","));
+  const l=D.at(-1),p=prize(l,t),hits=D.filter(d=>prize(d,t)).reverse(),c={};hits.forEach(d=>c[prize(d,t)]=(c[prize(d,t)]||0)+1);
+  out.innerHTML=`<h3>${p?`Kỳ mới nhất: trúng ${p}`:"Kỳ mới nhất: không trúng"}</h3><ul class="hist">${li(l,t,`${match(l,t).m} số trùng`)}</ul>
+  <h3 style="margin-top:24px">Nếu mua bộ số này ở mọi kỳ từ trước đến nay</h3><div class="tiers">${G[S.game].tiers.map(([k])=>`<span><b class="num">${fmt(c[k]||0)}</b>${k}</span>`).join("")}</div>
+  <ul class="hist">${hits.sort((a,b)=>match(b,t).m-match(a,t).m||b.id-a.id).slice(0,5).map(d=>li(d,t,prize(d,t).replace(/ \(.*/,""))).join("")}</ul>${hits.length>5?`<p class="dim">Hiển thị 5 kỳ trùng nhiều nhất trong ${fmt(hits.length)} kỳ có giải.</p>`:""}`;
+}
+function history(){
+  const ns=($("fNums").value.match(/\d+/g)||[]).map(Number),id=+$("fId").value||0,a=$("fFrom").value,b=$("fTo").value,t=new Set(ns);
+  const L=D.filter(d=>(!id||d.id==id)&&(!a||d.date>=a)&&(!b||d.date<=b)&&ns.every(n=>d.nums.includes(n)||d.extra==n)).reverse(),pages=Math.max(1,Math.ceil(L.length/PER));
+  S.page=Math.min(S.page,pages-1);
+  $("histCount").textContent=`${fmt(L.length)} kỳ`;
+  $("hist").innerHTML=L.slice(S.page*PER,(S.page+1)*PER).map(d=>li(d,t)).join("")||"<li>Không có kỳ nào khớp bộ lọc.</li>";
+  $("page").textContent=`Trang ${S.page+1}/${pages}`;$("prev").disabled=!S.page;$("next").disabled=S.page>=pages-1;
+}
+async function show(game){
+  S.game=game;S.pick=null;S.page=0;store.set("game",game);
+  document.documentElement.dataset.game=game;press("games",game);
+  try{const got=await load(game);if(S.game!=game)return;D=got}
+  catch{if(S.game!=game)return;$("main").hidden=true;$("latest").innerHTML='<p class="t">Chưa tải được dữ liệu.</p><p>Hãy tải lại trang. Nếu vừa tạo web, cần chạy workflow cập nhật một lần trước.</p>';return}
+  $("main").hidden=false;latest();grid();groups();slots();history();
+}
+const on=(id,f)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(b)f(b)});
+on("games",b=>show(b.dataset.v));
+on("modes",b=>{S.mode=b.dataset.v;grid()});
+on("ranges",b=>{S.range=+b.dataset.v;grid();groups()});
+on("grid",b=>{const n=+b.dataset.n;S.pick=S.pick==n?null:n;$("grid").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.n==S.pick));detail()});
+on("prev",()=>{S.page--;history()});on("next",()=>{S.page++;history()});
+on("clear",()=>{store.set("ticket-"+S.game,"");slots();$("slots").firstChild.focus()});
+$("ticket").addEventListener("submit",check);
+$("slots").addEventListener("input",e=>{if(e.target.value.length==2)e.target.nextElementSibling?.focus()});
+for(const i of["fNums","fId","fFrom","fTo"])$(i).addEventListener("input",()=>{S.page=0;history()});
+show(S.game);
+}
+</script>
+</body>
+</html>
